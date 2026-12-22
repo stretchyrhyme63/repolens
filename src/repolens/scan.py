@@ -32,7 +32,16 @@ def get_git_files(root: Path) -> list[Path]:
     """Get tracked and untracked non-ignored files from Git using NUL separators."""
     try:
         result = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-z", "--others", "--exclude-standard", "--cached"],
+            [
+                "git",
+                "-C",
+                str(root),
+                "ls-files",
+                "-z",
+                "--others",
+                "--exclude-standard",
+                "--cached",
+            ],
             capture_output=True,
             text=False,
             check=True,

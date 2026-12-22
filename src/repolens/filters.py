@@ -50,24 +50,26 @@ CREDENTIAL_PATTERNS = [
 ]
 
 
+SPECIAL_FILES = {
+    "makefile", "cmake", "dockerfile", "dockerignore", "gitignore",
+    "gitattributes", "editorconfig", "license", "license.txt",
+    "license.md", "readme", "readme.txt", "readme.md", "changelog",
+    "changelog.txt", "changelog.md", "contributing", "contributing.md",
+    "authors", "authors.txt", "authors.md",
+}
+
+
 def is_allowed_extension(path: Path) -> bool:
     """Check if file extension is in the allowed list."""
     suffix = path.suffix.lower()
     name = path.name.lower()
-    
+
     if suffix in ALLOWED_EXTENSIONS:
         return True
-    
+
     # Check for special files (with or without leading dot)
     name_no_dot = name.lstrip('.')
-    if name_no_dot in {"makefile", "cmake", "dockerfile", "dockerignore", "gitignore", 
-                "gitattributes", "editorconfig", "license", "license.txt", 
-                "license.md", "readme", "readme.txt", "readme.md", "changelog",
-                "changelog.txt", "changelog.md", "contributing", "contributing.md",
-                "authors", "authors.txt", "authors.md"}:
-        return True
-    
-    return False
+    return name_no_dot in SPECIAL_FILES
 
 
 def is_hard_excluded_dir(name: str) -> bool:
@@ -81,9 +83,8 @@ def is_hard_excluded_file(name: str) -> bool:
     if name_lower in HARD_EXCLUDED_FILES:
         return True
     for pattern in HARD_EXCLUDED_FILES:
-        if "*" in pattern:
-            if fnmatch.fnmatch(name_lower, pattern.lower()):
-                return True
+        if "*" in pattern and fnmatch.fnmatch(name_lower, pattern.lower()):
+            return True
     return False
 
 
@@ -105,17 +106,19 @@ def _match_glob(path: str, pattern: str) -> bool:
     return bool(re.match(regex, path))
 
 
-def should_exclude_path(rel_path: Path, exclude_patterns: list[str], include_patterns: list[str]) -> tuple[bool, str | None]:
+def should_exclude_path(
+    rel_path: Path, exclude_patterns: list[str], include_patterns: list[str]
+) -> tuple[bool, str | None]:
     """Check if path should be excluded based on glob patterns.
-    
+
     Returns (should_exclude, reason).
     """
     path_str = str(rel_path).replace("\\", "/")
-    
+
     for pattern in exclude_patterns:
         if _match_glob(path_str, pattern) or fnmatch.fnmatch(rel_path.name, pattern):
             return True, f"exclude:{pattern}"
-    
+
     if include_patterns:
         matched = False
         for pattern in include_patterns:
@@ -124,7 +127,7 @@ def should_exclude_path(rel_path: Path, exclude_patterns: list[str], include_pat
                 break
         if not matched:
             return True, "include:no-match"
-    
+
     return False, None
 
 
@@ -155,7 +158,9 @@ def is_valid_utf8(content: bytes) -> bool:
         return False
 
 
-def get_file_info(path: Path, root: Path, exclude_patterns: list[str], include_patterns: list[str]) -> dict:
+def get_file_info(
+    path: Path, root: Path, exclude_patterns: list[str], include_patterns: list[str]
+) -> dict:
     """Get file information for scanning."""
     try:
         rel_path = path.relative_to(root)
@@ -167,7 +172,7 @@ def get_file_info(path: Path, root: Path, exclude_patterns: list[str], include_p
             "selected": False,
             "reason": "outside_root",
         }
-    
+
     rel_posix = str(rel_path).replace("\\", "/")
     
     if path.is_symlink():

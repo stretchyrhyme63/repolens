@@ -35,7 +35,7 @@ def build_file_tree(files: list[dict[str, Any]]) -> str:
             node = node[part]
         node[parts[-1]] = None
     
-    def render_tree(node: dict, prefix: str = "", is_last: bool = True) -> list[str]:
+    def render_tree(node: dict, prefix: str = "", _is_last: bool = True) -> list[str]:
         lines = []
         items = list(node.items())
         for i, (name, child) in enumerate(items):
@@ -68,14 +68,16 @@ def escape_path(path: str) -> str:
     return path.replace("`", "\\`").replace("[", "\\[").replace("]", "\\]")
 
 
-def render_document(files: list[dict[str, Any]], max_chars: int, root: Path) -> tuple[str, list[dict[str, Any]], int]:
+def render_document(
+    files: list[dict[str, Any]], max_chars: int, root: Path
+) -> tuple[str, list[dict[str, Any]], int]:
     """Render the Markdown document with character budget.
-    
+
     Returns (rendered_content, included_files, total_chars).
     """
     selected_files = [f for f in files if f["selected"]]
     selected_files.sort(key=lambda x: x["rel_path"])
-    
+
     manifest_lines = [
         "# RepoLens Context Manifest",
         "",
@@ -85,37 +87,40 @@ def render_document(files: list[dict[str, Any]], max_chars: int, root: Path) -> 
         "",
     ]
     manifest = "\n".join(manifest_lines)
-    
+
     tree = build_file_tree(files)
     tree_section = f"\n## Included Files\n\n```\n{tree}\n```\n"
-    
+
     header = manifest + tree_section
-    
+
     if len(header) > max_chars:
-        raise ValueError(f"Character budget {max_chars} too small for manifest ({len(header)} chars)")
-    
+        raise ValueError(
+            f"Character budget {max_chars} too small for manifest "
+            f"({len(header)} chars)"
+        )
+
     current_chars = len(header)
     included_files = []
     content_parts = [header]
-    
+
     for f in selected_files:
         try:
             content = (root / f["rel_path"]).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        
+
         fence = choose_fence(content)
         rel_path = escape_path(f["rel_path"])
         file_header = f"\n## {rel_path}\n\n{fence}\n{content}\n{fence}\n"
         file_chars = len(file_header)
-        
+
         if current_chars + file_chars > max_chars:
             continue
-        
+
         content_parts.append(file_header)
         current_chars += file_chars
         included_files.append(f)
-    
+
     rendered = "".join(content_parts)
     return rendered, included_files, current_chars
 
@@ -157,9 +162,17 @@ def pack_directory(
     
     rendered, included_files, total_chars = render_document(scan_result.files, max_chars, root)
     
-    files_credentials = sum(1 for f in scan_result.files if not f["selected"] and f["reason"] and f["reason"].startswith("credentials:"))
-    files_too_large = sum(1 for f in scan_result.files if not f["selected"] and f["reason"] == "too_large")
-    
+    files_credentials = sum(
+        1
+        for f in scan_result.files
+        if not f["selected"] and f["reason"] and f["reason"].startswith("credentials:")
+    )
+    files_too_large = sum(
+        1
+        for f in scan_result.files
+        if not f["selected"] and f["reason"] == "too_large"
+    )
+
     preview_lines = [
         "RepoLens Pack Preview",
         f"Root: {root}",
@@ -177,13 +190,15 @@ def pack_directory(
     ]
     for f in included_files:
         preview_lines.append(f"  {f['rel_path']} [{f['bytes']} bytes]")
-    
-    preview = "\n".join(preview_lines)
-    
+
+    _ = "\n".join(preview_lines)
+
     if write:
         temp_path = None
         try:
-            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", delete=False, suffix=".md") as tf:
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", newline="\n", delete=False, suffix=".md"
+            ) as tf:
                 temp_path = Path(tf.name)
                 tf.write(rendered)
             temp_path.replace(output_path)
@@ -206,5 +221,11 @@ def pack_directory(
 def format_pack_result(result: PackResult) -> str:
     """Format pack result for output."""
     if result.preview:
-        return f"PREVIEW MODE - use --write to save\n\n{result.output_path}\n{result.total_chars:,} chars\n{result.files_included} files included"
-    return f"Written to {result.output_path}\n{result.total_chars:,} chars\n{result.files_included} files included"
+        return (
+            f"PREVIEW MODE - use --write to save\n\n{result.output_path}\n"
+            f"{result.total_chars:,} chars\n{result.files_included} files included"
+        )
+    return (
+        f"Written to {result.output_path}\n{result.total_chars:,} chars\n"
+        f"{result.files_included} files included"
+    )

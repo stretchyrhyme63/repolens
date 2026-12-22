@@ -245,7 +245,7 @@ class TestPackDirectory:
             output_path = Path(tmpdir) / "output" / "context.md"
             output_path.parent.mkdir()
             
-            result = pack_directory(root, output_path, max_chars=1000, write=True)
+            pack_directory(root, output_path, max_chars=1000, write=True)
             
             content = output_path.read_text()
             assert "context.md" not in content
