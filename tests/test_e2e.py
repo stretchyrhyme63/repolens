@@ -88,7 +88,7 @@ class TestEndToEnd:
             assert "binary_content" in result.stdout or "invalid_utf8" in result.stdout
 
     def test_symlink_to_outside(self):
-        """Test that symlinks pointing outside root are skipped."""
+        """Test that symlinks pointing outside root are skipped (--no-git mode)."""
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             outside = Path(tmpdir) / "outside"
@@ -106,8 +106,11 @@ class TestEndToEnd:
 
             assert result.returncode == 0
             assert "SELECTED: main.py" in result.stdout
-            assert "SKIPPED: link.py" in result.stdout
-            assert "symlink" in result.stdout
+            # With --no-git, symlinks are skipped entirely (not included in file list)
+            assert "link.py" not in result.stdout
+            # Total: main.py + outside/secret.txt
+            assert "Total files: 2" in result.stdout
+            assert "Skipped: 0" in result.stdout
 
     def test_repeated_pack_does_not_include_output(self):
         """Test that repeated pack runs don't include previous output."""

@@ -21,6 +21,12 @@ class TestGitRepo:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "config", "user.email", "test@test.com"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.name", "Test"], cwd=root, capture_output=True, check=True
+            )
             (root / "test.py").write_text("print('hello')")
             subprocess.run(["git", "add", "test.py"], cwd=root, capture_output=True, check=True)
             subprocess.run(
@@ -42,6 +48,12 @@ class TestGetGitFiles:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "config", "user.email", "test@test.com"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.name", "Test"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
             (root / "utils.py").write_text("print('utils')")
             subprocess.run(["git", "add", "."], cwd=root, capture_output=True, check=True)
@@ -58,6 +70,12 @@ class TestGetGitFiles:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "config", "user.email", "test@test.com"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.name", "Test"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
             subprocess.run(["git", "add", "main.py"], cwd=root, capture_output=True, check=True)
             subprocess.run(
@@ -128,6 +146,12 @@ class TestScanDirectory:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "config", "user.email", "test@test.com"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.name", "Test"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
             (root / "utils.py").write_text("print('utils')")
             subprocess.run(["git", "add", "."], cwd=root, capture_output=True, check=True)
@@ -144,6 +168,12 @@ class TestScanDirectory:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "config", "user.email", "test@test.com"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.name", "Test"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
             subprocess.run(["git", "add", "main.py"], cwd=root, capture_output=True, check=True)
             subprocess.run(
