@@ -12,6 +12,7 @@ from .filters import get_file_info
 @dataclass
 class ScanResult:
     """Result of a scan operation."""
+
     files: list[dict[str, Any]]
     total_files: int
     selected_files: int
@@ -83,36 +84,36 @@ def scan_directory(
         exclude_patterns = []
     if include_patterns is None:
         include_patterns = []
-    
+
     root = root.resolve()
-    
+
     if use_git and is_git_repo(root):
         file_paths = get_git_files(root)
     else:
         if use_git and not is_git_repo(root):
             pass
         file_paths = get_all_files(root)
-    
+
     file_infos = []
     for path in file_paths:
         info = get_file_info(path, root, exclude_patterns, include_patterns)
         file_infos.append(info)
-    
+
     file_infos.sort(key=lambda x: x["rel_path"])
-    
+
     total_files = len(file_infos)
     selected_files = sum(1 for f in file_infos if f["selected"])
     skipped_files = total_files - selected_files
     total_bytes = sum(f["bytes"] for f in file_infos)
     selected_bytes = sum(f["bytes"] for f in file_infos if f["selected"])
     skipped_bytes = total_bytes - selected_bytes
-    
+
     reasons = {}
     for f in file_infos:
         if not f["selected"] and f["reason"]:
             reason = f["reason"].split(":")[0]
             reasons[reason] = reasons.get(reason, 0) + 1
-    
+
     return ScanResult(
         files=file_infos,
         total_files=total_files,
@@ -141,13 +142,13 @@ def format_scan_result(result: ScanResult, json_output: bool = False) -> str:
             },
         }
         return json.dumps(output, indent=2)
-    
+
     lines = []
     for f in result.files:
         status = "SELECTED" if f["selected"] else "SKIPPED"
         reason = f" ({f['reason']})" if f["reason"] else ""
         lines.append(f"{status}: {f['rel_path']} [{f['bytes']} bytes]{reason}")
-    
+
     lines.append("")
     lines.append(f"Total files: {result.total_files}")
     lines.append(f"Selected: {result.selected_files} ({result.selected_bytes} bytes)")
@@ -156,5 +157,5 @@ def format_scan_result(result: ScanResult, json_output: bool = False) -> str:
         lines.append("Skip reasons:")
         for reason, count in sorted(result.reasons.items()):
             lines.append(f"  {reason}: {count}")
-    
+
     return "\n".join(lines)

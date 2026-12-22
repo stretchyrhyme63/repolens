@@ -21,9 +21,7 @@ def create_parser() -> argparse.ArgumentParser:
             "Markdown document for AI coding conversations."
         ),
     )
-    parser.add_argument(
-        "--version", action="version", version="%(prog)s 0.1.0"
-    )
+    parser.add_argument("--version", action="version", version="%(prog)s 0.1.0")
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -55,9 +53,7 @@ def create_parser() -> argparse.ArgumentParser:
     pack_parser.add_argument(
         "--write", action="store_true", help="Write output file (default: preview only)"
     )
-    pack_parser.add_argument(
-        "--force", action="store_true", help="Overwrite existing output file"
-    )
+    pack_parser.add_argument("--force", action="store_true", help="Overwrite existing output file")
     pack_parser.add_argument(
         "--no-git",
         action="store_true",

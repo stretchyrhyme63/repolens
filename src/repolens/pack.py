@@ -9,6 +9,7 @@ from typing import Any
 @dataclass
 class PackResult:
     """Result of a pack operation."""
+
     output_path: Path
     total_chars: int
     files_included: int
@@ -22,7 +23,7 @@ def build_file_tree(files: list[dict[str, Any]]) -> str:
     """Build a tree representation of included files."""
     if not files:
         return "(empty)"
-    
+
     tree = {}
     for f in files:
         if not f["selected"]:
@@ -34,7 +35,7 @@ def build_file_tree(files: list[dict[str, Any]]) -> str:
                 node[part] = {}
             node = node[part]
         node[parts[-1]] = None
-    
+
     def render_tree(node: dict, prefix: str = "", _is_last: bool = True) -> list[str]:
         lines = []
         items = list(node.items())
@@ -46,7 +47,7 @@ def build_file_tree(files: list[dict[str, Any]]) -> str:
                 extension = "    " if is_last_item else "│   "
                 lines.extend(render_tree(child, prefix + extension, is_last_item))
         return lines
-    
+
     return "\n".join(render_tree(tree))
 
 
@@ -95,8 +96,7 @@ def render_document(
 
     if len(header) > max_chars:
         raise ValueError(
-            f"Character budget {max_chars} too small for manifest "
-            f"({len(header)} chars)"
+            f"Character budget {max_chars} too small for manifest ({len(header)} chars)"
         )
 
     current_chars = len(header)
@@ -137,19 +137,19 @@ def pack_directory(
 ) -> PackResult:
     """Pack selected files into a Markdown document."""
     from .scan import scan_directory
-    
+
     root = root.resolve()
     output_path = output_path.resolve()
-    
+
     if output_path == root:
         raise ValueError("Output path cannot be the source root")
-    
+
     if output_path.exists() and output_path.is_file():
         if not force:
             raise FileExistsError(f"Output file exists: {output_path}. Use --force to overwrite.")
         if output_path.samefile(root):
             raise ValueError("Output path collides with source root")
-    
+
     # Exclude the output file from the scan (in case it's outside root but we want to be safe)
     try:
         output_rel = output_path.relative_to(root)
@@ -157,20 +157,18 @@ def pack_directory(
         all_exclude = list(exclude_patterns or []) + [output_rel_str]
     except ValueError:
         all_exclude = list(exclude_patterns or [])
-    
+
     scan_result = scan_directory(root, use_git, all_exclude, include_patterns)
-    
+
     rendered, included_files, total_chars = render_document(scan_result.files, max_chars, root)
-    
+
     files_credentials = sum(
         1
         for f in scan_result.files
         if not f["selected"] and f["reason"] and f["reason"].startswith("credentials:")
     )
     files_too_large = sum(
-        1
-        for f in scan_result.files
-        if not f["selected"] and f["reason"] == "too_large"
+        1 for f in scan_result.files if not f["selected"] and f["reason"] == "too_large"
     )
 
     preview_lines = [
@@ -206,7 +204,7 @@ def pack_directory(
             if temp_path and temp_path.exists():
                 temp_path.unlink()
             raise
-    
+
     return PackResult(
         output_path=output_path,
         total_chars=total_chars,

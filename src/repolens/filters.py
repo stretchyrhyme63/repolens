@@ -5,33 +5,162 @@ from pathlib import Path
 
 MAX_FILE_SIZE = 256 * 1024
 ALLOWED_EXTENSIONS = {
-    ".py", ".js", ".jsx", ".ts", ".tsx", ".json", ".yaml", ".yml", ".toml",
-    ".ini", ".cfg", ".conf", ".md", ".txt", ".rst", ".html", ".htm", ".css",
-    ".scss", ".sass", ".less", ".vue", ".svelte", ".astro", ".go", ".rs",
-    ".java", ".kt", ".kts", ".scala", ".clj", ".cljs", ".cljc", ".hs", ".lhs",
-    ".ml", ".mli", ".fs", ".fsi", ".fsx", ".vb", ".cs", ".php", ".rb", ".erb",
-    ".pl", ".pm", ".t", ".lua", ".sh", ".bash", ".zsh", ".fish", ".ps1", ".psm1",
-    ".bat", ".cmd", ".dockerfile", ".dockerignore", ".gitignore", ".gitattributes",
-    ".editorconfig", ".env.example", ".env.sample", ".env.template", "makefile",
-    "cmake", ".cmake", ".gradle", ".maven", ".sbt", ".cabal", ".nix",
-    ".sql", ".graphql", ".gql", ".proto", ".thrift", ".avro", ".capnp",
-    ".xml", ".xsd", ".xsl", ".xslt", ".svg", ".tex", ".bib", ".cls", ".sty",
-    ".r", ".R", ".m", ".mm", ".swift", ".dart", ".zig", ".nim", ".v", ".vh",
-    ".sv", ".svh", ".tcl", ".tk", ".exp", ".awk", ".sed", ".patch", ".diff",
+    ".py",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".ini",
+    ".cfg",
+    ".conf",
+    ".md",
+    ".txt",
+    ".rst",
+    ".html",
+    ".htm",
+    ".css",
+    ".scss",
+    ".sass",
+    ".less",
+    ".vue",
+    ".svelte",
+    ".astro",
+    ".go",
+    ".rs",
+    ".java",
+    ".kt",
+    ".kts",
+    ".scala",
+    ".clj",
+    ".cljs",
+    ".cljc",
+    ".hs",
+    ".lhs",
+    ".ml",
+    ".mli",
+    ".fs",
+    ".fsi",
+    ".fsx",
+    ".vb",
+    ".cs",
+    ".php",
+    ".rb",
+    ".erb",
+    ".pl",
+    ".pm",
+    ".t",
+    ".lua",
+    ".sh",
+    ".bash",
+    ".zsh",
+    ".fish",
+    ".ps1",
+    ".psm1",
+    ".bat",
+    ".cmd",
+    ".dockerfile",
+    ".dockerignore",
+    ".gitignore",
+    ".gitattributes",
+    ".editorconfig",
+    ".env.example",
+    ".env.sample",
+    ".env.template",
+    "makefile",
+    "cmake",
+    ".cmake",
+    ".gradle",
+    ".maven",
+    ".sbt",
+    ".cabal",
+    ".nix",
+    ".sql",
+    ".graphql",
+    ".gql",
+    ".proto",
+    ".thrift",
+    ".avro",
+    ".capnp",
+    ".xml",
+    ".xsd",
+    ".xsl",
+    ".xslt",
+    ".svg",
+    ".tex",
+    ".bib",
+    ".cls",
+    ".sty",
+    ".r",
+    ".R",
+    ".m",
+    ".mm",
+    ".swift",
+    ".dart",
+    ".zig",
+    ".nim",
+    ".v",
+    ".vh",
+    ".sv",
+    ".svh",
+    ".tcl",
+    ".tk",
+    ".exp",
+    ".awk",
+    ".sed",
+    ".patch",
+    ".diff",
 }
 
 HARD_EXCLUDED_DIRS = {
-    ".git", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache",
-    ".ruff_cache", ".coverage", "htmlcov", "dist", "build", "target",
-    ".gradle", ".maven", ".idea", ".vscode", ".vs", "vendor", "venv",
-    ".venv", "env", "site-packages", "node_packages", "jspm_packages",
-    "bower_components", ".sass-cache", ".parcel-cache", ".turbo", ".vercel",
-    ".netlify", ".next", ".nuxt", ".output", ".cache", ".temp", "tmp",
+    ".git",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".coverage",
+    "htmlcov",
+    "dist",
+    "build",
+    "target",
+    ".gradle",
+    ".maven",
+    ".idea",
+    ".vscode",
+    ".vs",
+    "vendor",
+    "venv",
+    ".venv",
+    "env",
+    "site-packages",
+    "node_packages",
+    "jspm_packages",
+    "bower_components",
+    ".sass-cache",
+    ".parcel-cache",
+    ".turbo",
+    ".vercel",
+    ".netlify",
+    ".next",
+    ".nuxt",
+    ".output",
+    ".cache",
+    ".temp",
+    "tmp",
 }
 
 HARD_EXCLUDED_FILES = {
-    ".env", ".env.local", ".env.development", ".env.production", ".env.test",
-    ".env.staging", ".env.*.local",
+    ".env",
+    ".env.local",
+    ".env.development",
+    ".env.production",
+    ".env.test",
+    ".env.staging",
+    ".env.*.local",
 }
 
 CREDENTIAL_PATTERNS = [
@@ -51,11 +180,27 @@ CREDENTIAL_PATTERNS = [
 
 
 SPECIAL_FILES = {
-    "makefile", "cmake", "dockerfile", "dockerignore", "gitignore",
-    "gitattributes", "editorconfig", "license", "license.txt",
-    "license.md", "readme", "readme.txt", "readme.md", "changelog",
-    "changelog.txt", "changelog.md", "contributing", "contributing.md",
-    "authors", "authors.txt", "authors.md",
+    "makefile",
+    "cmake",
+    "dockerfile",
+    "dockerignore",
+    "gitignore",
+    "gitattributes",
+    "editorconfig",
+    "license",
+    "license.txt",
+    "license.md",
+    "readme",
+    "readme.txt",
+    "readme.md",
+    "changelog",
+    "changelog.txt",
+    "changelog.md",
+    "contributing",
+    "contributing.md",
+    "authors",
+    "authors.txt",
+    "authors.md",
 }
 
 
@@ -68,7 +213,7 @@ def is_allowed_extension(path: Path) -> bool:
         return True
 
     # Check for special files (with or without leading dot)
-    name_no_dot = name.lstrip('.')
+    name_no_dot = name.lstrip(".")
     return name_no_dot in SPECIAL_FILES
 
 
@@ -91,18 +236,19 @@ def is_hard_excluded_file(name: str) -> bool:
 def _match_glob(path: str, pattern: str) -> bool:
     """Match a POSIX path against a glob pattern supporting **."""
     import re
+
     # Convert glob pattern to regex
     regex_parts = []
-    for part in pattern.split('/'):
-        if part == '**':
-            regex_parts.append('.*')
+    for part in pattern.split("/"):
+        if part == "**":
+            regex_parts.append(".*")
         else:
             # Escape special regex chars except * and ?
             part = re.escape(part)
-            part = part.replace(r'\*', '[^/]*')
-            part = part.replace(r'\?', '[^/]')
+            part = part.replace(r"\*", "[^/]*")
+            part = part.replace(r"\?", "[^/]")
             regex_parts.append(part)
-    regex = '^' + '/'.join(regex_parts) + '$'
+    regex = "^" + "/".join(regex_parts) + "$"
     return bool(re.match(regex, path))
 
 
@@ -133,10 +279,11 @@ def should_exclude_path(
 
 def detect_credentials(content: str) -> list[str]:
     """Detect potential credentials in file content.
-    
+
     Returns list of credential categories found.
     """
     import re
+
     categories = []
     for pattern, category in CREDENTIAL_PATTERNS:
         if re.search(pattern, content):
@@ -174,7 +321,7 @@ def get_file_info(
         }
 
     rel_posix = str(rel_path).replace("\\", "/")
-    
+
     if path.is_symlink():
         return {
             "path": rel_posix,
@@ -183,7 +330,7 @@ def get_file_info(
             "selected": False,
             "reason": "symlink",
         }
-    
+
     if not path.is_file():
         return {
             "path": rel_posix,
@@ -192,7 +339,7 @@ def get_file_info(
             "selected": False,
             "reason": "not_file",
         }
-    
+
     try:
         stat = path.stat()
         size = stat.st_size
@@ -204,7 +351,7 @@ def get_file_info(
             "selected": False,
             "reason": "permission_error",
         }
-    
+
     for part in rel_path.parts:
         if is_hard_excluded_dir(part):
             return {
@@ -214,7 +361,7 @@ def get_file_info(
                 "selected": False,
                 "reason": "hard_excluded_dir",
             }
-    
+
     if is_hard_excluded_file(path.name):
         return {
             "path": rel_posix,
@@ -223,7 +370,7 @@ def get_file_info(
             "selected": False,
             "reason": "hard_excluded_file",
         }
-    
+
     excluded, reason = should_exclude_path(rel_path, exclude_patterns, include_patterns)
     if excluded:
         return {
@@ -233,7 +380,7 @@ def get_file_info(
             "selected": False,
             "reason": reason,
         }
-    
+
     if not is_allowed_extension(path):
         return {
             "path": rel_posix,
@@ -242,7 +389,7 @@ def get_file_info(
             "selected": False,
             "reason": "disallowed_type",
         }
-    
+
     if size > MAX_FILE_SIZE:
         return {
             "path": rel_posix,
@@ -251,7 +398,7 @@ def get_file_info(
             "selected": False,
             "reason": "too_large",
         }
-    
+
     try:
         content = path.read_bytes()
     except (OSError, PermissionError):
@@ -262,7 +409,7 @@ def get_file_info(
             "selected": False,
             "reason": "read_error",
         }
-    
+
     if is_binary_content(content):
         return {
             "path": rel_posix,
@@ -271,7 +418,7 @@ def get_file_info(
             "selected": False,
             "reason": "binary_content",
         }
-    
+
     if not is_valid_utf8(content):
         return {
             "path": rel_posix,
@@ -280,7 +427,7 @@ def get_file_info(
             "selected": False,
             "reason": "invalid_utf8",
         }
-    
+
     text_content = content.decode("utf-8")
     cred_categories = detect_credentials(text_content)
     if cred_categories:
@@ -291,7 +438,7 @@ def get_file_info(
             "selected": False,
             "reason": f"credentials:{','.join(cred_categories)}",
         }
-    
+
     return {
         "path": rel_posix,
         "rel_path": rel_posix,
