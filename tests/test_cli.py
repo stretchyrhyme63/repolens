@@ -111,7 +111,9 @@ class TestCLI:
             output = root / "context.md"
             output.write_text("old content")
             
-            result = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--force"], cwd=root)
+            result = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--force"], cwd=root
+            )
             
             assert result.returncode == 0
             content = output.read_text()
@@ -137,7 +139,9 @@ class TestCLI:
             (root / "large.py").write_text("x" * 1000)
             output = root / "context.md"
             
-            result = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--max-chars", "500"], cwd=root)
+            result = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--max-chars", "500"], cwd=root
+            )
             
             assert result.returncode == 0
             content = output.read_text()
@@ -153,7 +157,10 @@ class TestCLI:
             (root / "test.py").write_text("print('test')")
             output = root / "context.md"
             
-            result = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--exclude", "test.py"], cwd=root)
+            result = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--exclude", "test.py"],
+                cwd=root,
+            )
             
             assert result.returncode == 0
             content = output.read_text()
@@ -167,7 +174,9 @@ class TestCLI:
             (root / "config.txt").write_text("config")
             output = root / "context.md"
             
-            result = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--include", "*.py"], cwd=root)
+            result = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--include", "*.py"], cwd=root
+            )
             
             assert result.returncode == 0
             content = output.read_text()

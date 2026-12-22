@@ -110,8 +110,18 @@ class TestRenderDocument:
             (root / "utils.py").write_text("print('utils')")
             
             files = [
-                {"rel_path": "main.py", "bytes": 20, "selected": True, "path": str(root / "main.py")},
-                {"rel_path": "utils.py", "bytes": 20, "selected": True, "path": str(root / "utils.py")},
+                {
+                    "rel_path": "main.py",
+                    "bytes": 20,
+                    "selected": True,
+                    "path": str(root / "main.py"),
+                },
+                {
+                    "rel_path": "utils.py",
+                    "bytes": 20,
+                    "selected": True,
+                    "path": str(root / "utils.py"),
+                },
             ]
             
             rendered, included, total_chars = render_document(files, 1000, root)
@@ -127,8 +137,18 @@ class TestRenderDocument:
             (root / "large.py").write_text("x" * 1000)
             
             files = [
-                {"rel_path": "large.py", "bytes": 1000, "selected": True, "path": str(root / "large.py")},
-                {"rel_path": "small.py", "bytes": 1, "selected": True, "path": str(root / "small.py")},
+                {
+                    "rel_path": "large.py",
+                    "bytes": 1000,
+                    "selected": True,
+                    "path": str(root / "large.py"),
+                },
+                {
+                    "rel_path": "small.py",
+                    "bytes": 1,
+                    "selected": True,
+                    "path": str(root / "small.py"),
+                },
             ]
             
             rendered, included, total_chars = render_document(files, 500, root)
@@ -144,8 +164,18 @@ class TestRenderDocument:
             (root / "ignored.py").write_text("print('ignored')")
             
             files = [
-                {"rel_path": "main.py", "bytes": 20, "selected": True, "path": str(root / "main.py")},
-                {"rel_path": "ignored.py", "bytes": 20, "selected": False, "path": str(root / "ignored.py")},
+                {
+                    "rel_path": "main.py",
+                    "bytes": 20,
+                    "selected": True,
+                    "path": str(root / "main.py"),
+                },
+                {
+                    "rel_path": "ignored.py",
+                    "bytes": 20,
+                    "selected": False,
+                    "path": str(root / "ignored.py"),
+                },
             ]
             
             rendered, included, total_chars = render_document(files, 1000, root)
@@ -160,7 +190,12 @@ class TestRenderDocument:
             (root / "main.py").write_text("print('main')")
             
             files = [
-                {"rel_path": "main.py", "bytes": 20, "selected": True, "path": str(root / "main.py")},
+                {
+                    "rel_path": "main.py",
+                    "bytes": 20,
+                    "selected": True,
+                    "path": str(root / "main.py"),
+                },
             ]
             
             rendered, included, total_chars = render_document(files, 1000, root)
@@ -283,7 +318,9 @@ class TestPackDirectory:
             (root / "test.py").write_text("print('test')")
             output_path = root / "context.md"
             
-            result = pack_directory(root, output_path, max_chars=1000, write=True, exclude_patterns=["test.py"])
+            result = pack_directory(
+                root, output_path, max_chars=1000, write=True, exclude_patterns=["test.py"]
+            )
             
             assert result.files_included == 1
             content = output_path.read_text()
@@ -297,7 +334,9 @@ class TestPackDirectory:
             (root / "config.txt").write_text("config")
             output_path = root / "context.md"
             
-            result = pack_directory(root, output_path, max_chars=1000, write=True, include_patterns=["*.py"])
+            result = pack_directory(
+                root, output_path, max_chars=1000, write=True, include_patterns=["*.py"]
+            )
             
             assert result.files_included == 1
             content = output_path.read_text()

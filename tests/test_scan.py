@@ -22,9 +22,13 @@ class TestGitRepo:
             root = Path(tmpdir)
             subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
             (root / "test.py").write_text("print('hello')")
-            subprocess.run(["git", "add", "test.py"], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True)
-            
+            subprocess.run(
+                ["git", "add", "test.py"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True
+            )
+
             assert is_git_repo(root)
     
     def test_is_git_repo_false(self):
@@ -42,9 +46,13 @@ class TestGetGitFiles:
             subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
             (root / "main.py").write_text("print('main')")
             (root / "utils.py").write_text("print('utils')")
-            subprocess.run(["git", "add", "."], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True)
-            
+            subprocess.run(
+                ["git", "add", "."], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True
+            )
+
             files = get_git_files(root)
             rel_paths = {f.relative_to(root).as_posix() for f in files}
             assert "main.py" in rel_paths
@@ -53,11 +61,17 @@ class TestGetGitFiles:
     def test_git_untracked_files(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "init"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
-            subprocess.run(["git", "add", "main.py"], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True)
-            
+            subprocess.run(
+                ["git", "add", "main.py"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True
+            )
+
             (root / "new.py").write_text("print('new')")
             
             files = get_git_files(root)
@@ -68,11 +82,17 @@ class TestGetGitFiles:
     def test_git_ignored_files_excluded(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "init"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
             (root / ".gitignore").write_text("*.log\nignored.txt")
-            subprocess.run(["git", "add", "."], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "add", "."], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True
+            )
             
             (root / "debug.log").write_text("log")
             (root / "ignored.txt").write_text("ignored")
@@ -119,11 +139,17 @@ class TestScanDirectory:
     def test_scan_with_git(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "init"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
             (root / "utils.py").write_text("print('utils')")
-            subprocess.run(["git", "add", "."], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "add", "."], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True
+            )
             
             result = scan_directory(root, use_git=True)
             
@@ -133,10 +159,16 @@ class TestScanDirectory:
     def test_scan_excludes_git_dir(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "init"], cwd=root, capture_output=True, check=True
+            )
             (root / "main.py").write_text("print('main')")
-            subprocess.run(["git", "add", "main.py"], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "add", "main.py"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True
+            )
             
             result = scan_directory(root, use_git=True)
             
@@ -158,8 +190,12 @@ class TestScanDirectory:
             skipped_paths = {f["rel_path"] for f in result.files if not f["selected"]}
             assert "main.py" in selected_paths
             assert "node_modules/package.json" in skipped_paths
-            assert any(f["reason"] == "hard_excluded_dir" for f in result.files if f["rel_path"] == "node_modules/package.json")
-    
+            assert any(
+                f["reason"] == "hard_excluded_dir"
+                for f in result.files
+                if f["rel_path"] == "node_modules/package.json"
+            )
+
     def test_scan_excludes_env_files(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
@@ -174,9 +210,17 @@ class TestScanDirectory:
             assert "main.py" in selected_paths
             assert ".env" in skipped_paths
             assert ".env.local" in skipped_paths
-            assert any(f["reason"] == "hard_excluded_file" for f in result.files if f["rel_path"] == ".env")
-            assert any(f["reason"] == "hard_excluded_file" for f in result.files if f["rel_path"] == ".env.local")
-    
+            assert any(
+                f["reason"] == "hard_excluded_file"
+                for f in result.files
+                if f["rel_path"] == ".env"
+            )
+            assert any(
+                f["reason"] == "hard_excluded_file"
+                for f in result.files
+                if f["rel_path"] == ".env.local"
+            )
+
     def test_scan_sorts_by_path(self):
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
@@ -218,9 +262,11 @@ class TestScanDirectory:
             root = Path(tmpdir)
             (root / "main.py").write_text("print('main')")
             (root / "test.py").write_text("print('test')")
-            
-            result = scan_directory(root, use_git=False, include_patterns=["*.py"], exclude_patterns=["test.py"])
-            
+
+            result = scan_directory(
+                root, use_git=False, include_patterns=["*.py"], exclude_patterns=["test.py"]
+            )
+
             selected = [f["rel_path"] for f in result.files if f["selected"]]
             assert "main.py" in selected
             assert "test.py" not in selected
@@ -241,7 +287,12 @@ class TestScanDirectory:
         result = ScanResult(
             files=[
                 {"rel_path": "main.py", "bytes": 100, "selected": True, "reason": None},
-                {"rel_path": "test.py", "bytes": 50, "selected": False, "reason": "exclude:test.py"},
+                {
+                    "rel_path": "test.py",
+                    "bytes": 50,
+                    "selected": False,
+                    "reason": "exclude:test.py",
+                },
             ],
             total_files=2,
             selected_files=1,

@@ -18,9 +18,21 @@ class TestEndToEnd:
             root = Path(tmpdir)
             
             # Initialize git repo
-            subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "config", "user.email", "test@test.com"], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "config", "user.name", "Test"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "init"], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "config", "user.email", "test@test.com"],
+                cwd=root,
+                capture_output=True,
+                check=True,
+            )
+            subprocess.run(
+                ["git", "config", "user.name", "Test"],
+                cwd=root,
+                capture_output=True,
+                check=True,
+            )
             
             # Create structure
             (root / "src").mkdir()
@@ -36,8 +48,12 @@ class TestEndToEnd:
             (root / "node_modules" / "pkg" / "index.js").write_text("module.exports = {}")
             (root / ".gitignore").write_text("build/\nnode_modules/\n*.log")
             
-            subprocess.run(["git", "add", "."], cwd=root, capture_output=True, check=True)
-            subprocess.run(["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True)
+            subprocess.run(
+                ["git", "add", "."], cwd=root, capture_output=True, check=True
+            )
+            subprocess.run(
+                ["git", "commit", "-m", "init"], cwd=root, capture_output=True, check=True
+            )
             
             # Add untracked files
             (root / "debug.log").write_text("log")
@@ -51,9 +67,18 @@ class TestEndToEnd:
             assert "SELECTED: tests/test_main.py" in result.stdout
             assert "SELECTED: docs/guide.md" in result.stdout
             assert "SELECTED: local.py" in result.stdout
-            assert "build/output.js" not in result.stdout or "SKIPPED: build/output.js" in result.stdout
-            assert "node_modules/pkg/index.js" not in result.stdout or "SKIPPED: node_modules/pkg/index.js" in result.stdout
-            assert "debug.log" not in result.stdout or "SKIPPED: debug.log" in result.stdout
+            assert (
+                "build/output.js" not in result.stdout
+                or "SKIPPED: build/output.js" in result.stdout
+            )
+            assert (
+                "node_modules/pkg/index.js" not in result.stdout
+                or "SKIPPED: node_modules/pkg/index.js" in result.stdout
+            )
+            assert (
+                "debug.log" not in result.stdout
+                or "SKIPPED: debug.log" in result.stdout
+            )
     
     def test_binary_file_disguised_as_text(self):
         """Test that binary files with text extensions are detected."""
@@ -103,12 +128,18 @@ class TestEndToEnd:
             assert result1.returncode == 0
             
             # Second pack
-            result2 = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--force"], cwd=root)
+            result2 = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--force"], cwd=root
+            )
             assert result2.returncode == 0
-            
+
             content = output.read_text()
             # Should not contain itself
-            assert "context.md" not in content or "context.md" in content and "context.md" not in content.split("## ")[1:]
+            assert (
+                "context.md" not in content
+                or "context.md" in content
+                and "context.md" not in content.split("## ")[1:]
+            )
     
     def test_empty_directory(self):
         """Test scanning an empty directory."""
@@ -142,16 +173,17 @@ class TestEndToEnd:
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             (root / "main.py").write_text("print('main')")
-            (root / "config.py").write_text('API_KEY = "sk-TESTKEY12345678901234567890123456789012"')
+            secret = "sk-TESTKEY12345678901234567890123456789012"
+            (root / "config.py").write_text(f'API_KEY = "{secret}"')
             output = root / "context.md"
             
             result = self.run_cli(["pack", str(root), "--out", str(output), "--write"], cwd=root)
             
             assert result.returncode == 0
-            assert "sk-TESTKEY12345678901234567890123456789012" not in result.stdout
-            assert "sk-TESTKEY12345678901234567890123456789012" not in result.stderr
+            assert secret not in result.stdout
+            assert secret not in result.stderr
             content = output.read_text()
-            assert "sk-TESTKEY12345678901234567890123456789012" not in content
+            assert secret not in content
             assert "API_KEY" not in content
     
     def test_budget_boundary_exact(self):
@@ -164,44 +196,56 @@ class TestEndToEnd:
             output = root / "context.md"
             
             # Budget should account for manifest + tree + file overhead
-            result = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--max-chars", "2000"], cwd=root)
-            
+            result = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--max-chars", "2000"],
+                cwd=root,
+            )
+
             assert result.returncode == 0
             content = output.read_text()
             assert "exact.py" in content
-    
+
     def test_budget_too_small_for_manifest(self):
         """Test that tiny budget fails clearly."""
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             (root / "main.py").write_text("print('main')")
             output = root / "context.md"
-            
-            result = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--max-chars", "10"], cwd=root)
-            
+
+            result = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--max-chars", "10"],
+                cwd=root,
+            )
+
             assert result.returncode != 0
-            assert "budget" in result.stderr.lower() or "fit" in result.stderr.lower() or "empty" in result.stderr.lower()
+            assert (
+                "budget" in result.stderr.lower()
+                or "fit" in result.stderr.lower()
+                or "empty" in result.stderr.lower()
+            )
     
     def test_invalid_flags(self):
         """Test handling of invalid flags."""
         result = self.run_cli(["scan", "--invalid-flag"])
         assert result.returncode != 0
-        
+
         result = self.run_cli(["pack"])
         assert result.returncode != 0
-    
+
     def test_interrupted_write_cleanup(self):
         """Test that interrupted writes don't leave partial files."""
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             (root / "main.py").write_text("print('main')")
             output = root / "context.md"
-            
+
             # Pack with force to ensure write happens
-            result = self.run_cli(["pack", str(root), "--out", str(output), "--write", "--force"], cwd=root)
+            result = self.run_cli(
+                ["pack", str(root), "--out", str(output), "--write", "--force"], cwd=root
+            )
             assert result.returncode == 0
             assert output.exists()
-            
+
             # Verify content is complete
             content = output.read_text()
             assert "RepoLens Context Manifest" in content
